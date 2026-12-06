@@ -167,7 +167,7 @@ async function run() {
   // Team: the two founders named in the company profile, hidden until confirmed by the admin.
   await createBilingual(payload, 'team', {
     name: b('Xue Haiping', '薛海平'),
-    position: b('Co-founder and Managing Director', '联合创始人、董事长'),
+    position: b('Co-founder and Managing Director', '联合创始人、董事总经理'),
     group: 'leadership',
     order: 1,
     visible: false,

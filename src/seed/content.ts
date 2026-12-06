@@ -110,14 +110,14 @@ Officially registered as **MP EXPRESS TELECOM LIMITED**, the company was founded
 
 ## Operations
 
-MP Express Telecom (MPET) is an international telecommunications provider with partnerships with major operators worldwide, including Vodafone, O2, EE, Three, Lebara, Lyca, Giffgaff, China Telecom, China Unicom and China Mobile. We offer seamless international network communication services for Chinese business professionals and students in the UK, providing convenient, language-friendly solutions.`),
+MP Express Telecom (MPET) is an international telecommunications provider with partnerships with major operators worldwide, including Vodafone, O2, EE, 3G, Lebara, Lyca, Giffgaff, China Telecom, China Unicom and China Mobile. We offer seamless international network communication services for Chinese business professionals and students in the UK, providing convenient, language-friendly solutions.`),
       rt(`我们的家族企业在伦敦市中心设有分支，是一家历史悠久的国际通信网络公司，长期为华人社区服务。
 
 公司正式注册为 **MP EXPRESS TELECOM LIMITED**，于2012年4月3日由张敏先生创立。目前，张先生担任公司董事长兼首席执行官（CEO）。MP初期是与犹太合作伙伴合资创建的国际IP卡品牌。作为伦敦一家历史悠久的中国电信公司，我们与全球数字化时代共同发展。
 
 ## 业务概述
 
-MP Express Telecom（MPET）是一家国际电信服务提供商，与全球主要运营商建立了合作伙伴关系，包括Vodafone、O2、EE、Three、Lebara、Lyca、Giffgaff、中国电信、中国联通和中国移动。我们为在英国的中国商务人士和学生提供无缝的国际网络通信服务，提供方便、语言友好的解决方案。`),
+MP Express Telecom（MPET）是一家国际电信服务提供商，与全球主要运营商建立了合作伙伴关系，包括Vodafone、O2、EE、3G、Lebara、Lyca、Giffgaff、中国电信、中国联通和中国移动。我们为在英国的中国商务人士和学生提供无缝的国际网络通信服务，提供方便、语言友好的解决方案。`),
     ),
   },
   {

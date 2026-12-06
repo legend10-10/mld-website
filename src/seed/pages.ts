@@ -156,7 +156,7 @@ export const pages = [
           rt(`MLD Star Chain Cloud Technology (UK) Co., Ltd was established by Mrs Xue Haiping (Managing Director) and Mr Zhang Min (CEO). The company is built on the foundation of an expert UK international telecommunications network team, integrating advanced technological resources from world-renowned educational institutions.
 
 Our mission is to leverage these resources to strengthen partnerships and carry out infrastructure projects across Europe, the Americas and Africa, particularly in national power grids, healthcare and public infrastructure.`),
-          rt(`MLD星链云科技（英国）有限公司于2022年9月9日成立，由薛海平女士（董事长）和张敏先生（首席执行官）共同创办。公司基于英国国际电信网络专家团队，整合了来自世界知名教育机构的先进技术资源。
+          rt(`MLD星链云科技（英国）有限公司于2022年9月9日成立，由薛海平女士（董事总经理）和张敏先生（首席执行官）共同创办。公司基于英国国际电信网络专家团队，整合了来自世界知名教育机构的先进技术资源。
 
 我们的使命是利用这些资源加强合作伙伴关系，开展覆盖欧洲、美洲和非洲的基础设施项目，尤其是在国家电网、医疗保健和公共基础设施领域。`),
         ),
