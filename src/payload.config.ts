@@ -1,34 +1,126 @@
 import { postgresAdapter } from '@payloadcms/db-postgres'
+import { nodemailerAdapter } from '@payloadcms/email-nodemailer'
 import { lexicalEditor } from '@payloadcms/richtext-lexical'
+import { s3Storage } from '@payloadcms/storage-s3'
+import { vercelBlobStorage } from '@payloadcms/storage-vercel-blob'
+import { en } from '@payloadcms/translations/languages/en'
+import { zh } from '@payloadcms/translations/languages/zh'
 import path from 'path'
-import { buildConfig } from 'payload'
-import { fileURLToPath } from 'url'
+import { buildConfig, type Plugin } from 'payload'
 import sharp from 'sharp'
+import { fileURLToPath } from 'url'
 
-import { Users } from './collections/Users'
+import { Enquiries } from './collections/Enquiries'
 import { Media } from './collections/Media'
+import { News } from './collections/News'
+import { Pages } from './collections/Pages'
+import { Projects } from './collections/Projects'
+import { Sectors } from './collections/Sectors'
+import { TeamMembers } from './collections/TeamMembers'
+import { Users } from './collections/Users'
+import { Footer } from './globals/Footer'
+import { Header } from './globals/Header'
+import { Settings } from './globals/Settings'
 
 const filename = fileURLToPath(import.meta.url)
 const dirname = path.dirname(filename)
 
+const plugins: Plugin[] = []
+
+// Media storage: Vercel Blob, or any S3-compatible bucket (AWS S3, Cloudflare R2,
+// Alibaba Cloud OSS). Falls back to the local disk when neither is configured.
+if (process.env.BLOB_READ_WRITE_TOKEN) {
+  plugins.push(
+    vercelBlobStorage({ collections: { media: true }, token: process.env.BLOB_READ_WRITE_TOKEN }),
+  )
+} else if (process.env.S3_BUCKET) {
+  plugins.push(
+    s3Storage({
+      collections: { media: true },
+      bucket: process.env.S3_BUCKET,
+      config: {
+        region: process.env.S3_REGION || 'auto',
+        endpoint: process.env.S3_ENDPOINT || undefined,
+        forcePathStyle: process.env.S3_FORCE_PATH_STYLE === 'true',
+        credentials: {
+          accessKeyId: process.env.S3_ACCESS_KEY_ID || '',
+          secretAccessKey: process.env.S3_SECRET_ACCESS_KEY || '',
+        },
+      },
+    }),
+  )
+}
+
+const email = process.env.SMTP_HOST
+  ? nodemailerAdapter({
+      defaultFromAddress: process.env.EMAIL_FROM || 'no-reply@example.com',
+      defaultFromName: process.env.EMAIL_FROM_NAME || 'MLD Website',
+      transportOptions: {
+        host: process.env.SMTP_HOST,
+        port: Number(process.env.SMTP_PORT || 587),
+        secure: process.env.SMTP_SECURE === 'true',
+        auth: { user: process.env.SMTP_USER, pass: process.env.SMTP_PASS },
+      },
+    })
+  : undefined
+
 export default buildConfig({
+  serverURL: process.env.NEXT_PUBLIC_SERVER_URL || '',
+  routes: { admin: '/studio' },
   admin: {
     user: Users.slug,
-    importMap: {
-      baseDir: path.resolve(dirname),
+    meta: { titleSuffix: ' · MLD Studio', robots: 'noindex, nofollow' },
+    avatar: 'default',
+    components: {
+      graphics: {
+        Logo: '/components/admin/Graphics#AdminLogo',
+        Icon: '/components/admin/Graphics#AdminIcon',
+      },
+    },
+    importMap: { baseDir: path.resolve(dirname) },
+    livePreview: {
+      url: ({ data, collectionConfig, locale }) => {
+        const loc = (typeof locale === 'string' ? locale : locale?.code) || 'en'
+        const slug = data?.slug as string | undefined
+        const prefix: Record<string, string> = { sectors: '/what-we-do', projects: '/projects', news: '/news' }
+        const coll = collectionConfig?.slug ?? 'pages'
+        const path =
+          coll in prefix ? `/${loc}${prefix[coll]}/${slug}` : `/${loc}${slug && slug !== 'home' ? `/${slug}` : ''}`
+        return `/next/preview?path=${encodeURIComponent(path)}`
+      },
+      collections: ['pages', 'sectors', 'projects', 'news'],
+      breakpoints: [
+        { label: 'Mobile', name: 'mobile', width: 390, height: 844 },
+        { label: 'Tablet', name: 'tablet', width: 834, height: 1112 },
+        { label: 'Desktop', name: 'desktop', width: 1440, height: 900 },
+      ],
     },
   },
-  collections: [Users, Media],
+  i18n: {
+    supportedLanguages: { en, zh },
+    fallbackLanguage: 'en',
+  },
+  localization: {
+    locales: [
+      { code: 'en', label: 'English' },
+      { code: 'zh', label: '简体中文' },
+    ],
+    defaultLocale: 'en',
+    fallback: true,
+  },
+  collections: [Pages, Sectors, Projects, TeamMembers, News, Media, Enquiries, Users],
+  globals: [Settings, Header, Footer],
   editor: lexicalEditor(),
   secret: process.env.PAYLOAD_SECRET || '',
-  typescript: {
-    outputFile: path.resolve(dirname, 'payload-types.ts'),
-  },
+  typescript: { outputFile: path.resolve(dirname, 'payload-types.ts') },
   db: postgresAdapter({
-    pool: {
-      connectionString: process.env.DATABASE_URL || '',
-    },
+    pool: { connectionString: process.env.DATABASE_URL || '' },
+    // Schema changes are applied by migrations in production; push in development only.
+    push: process.env.NODE_ENV !== 'production',
   }),
+  email,
   sharp,
-  plugins: [],
+  plugins,
+  graphQL: { disable: true },
+  upload: { limits: { fileSize: 20_000_000 } },
 })

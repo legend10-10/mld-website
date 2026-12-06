@@ -1,67 +1,94 @@
-# Payload Blank Template
+# MLD website
 
-This template comes configured with the bare minimum to get started on anything you need.
+Bilingual (English / Simplified Chinese) website and content management system for
+**MLD Star Chain Cloud Technology (UK) Co., Ltd** (MLD星链云科技（英国）有限公司).
 
-## Quick start
+- Public site: `/en/...` and `/zh/...` (visitors are sent to their browser's language; the choice is remembered)
+- Admin ("MLD Studio"): `/studio` (not linked from the public site, not indexed by search engines)
 
-This template can be deployed directly from our Cloud hosting and it will setup MongoDB and cloud S3 object storage for media.
+Built with [Next.js](https://nextjs.org) and [Payload CMS](https://payloadcms.com) 3, PostgreSQL, and a
+hand-built design system (no UI kit). Light, dark and automatic appearance.
 
-## Quick Start - local setup
+## What the admin can edit
 
-To spin up this template locally, follow these steps:
+Everything visible on the site. Switch **Locale** (top right of the admin) between *English* and
+*简体中文* to edit each language. The admin interface itself can also be shown in Chinese
+(Account → Language).
 
-### Clone
+| Area | What it controls |
+| --- | --- |
+| **Pages** | Every page is built from sections: hero, tile grid, image and text, key figures, quote, text, gallery, call to action, and automatic lists (sectors, projects, team, news, contact). Reorder, add or remove sections freely. The page with slug `home` is the home page. |
+| **What we do** | The six sectors. Each has its own page at `/what-we-do/<slug>`. |
+| **Projects** | Project case studies with country, status, sector, key facts and gallery. A draft example shows the fields. |
+| **Our Team** | Name, position, portrait, short and full biography, group (leadership / team / advisers), order, show/hide. The two founders are pre-filled but **hidden** until confirmed. |
+| **News** | Articles with date, cover image and body. |
+| **Media library** | All images. Alt text and captions in both languages. Click an image to set its focal point. |
+| **Enquiries** | Messages from the contact form. |
+| **Company & site settings** | Logos (light/dark), contact details, social links, legal disclosures (company number, registered office). |
+| **Main menu / Footer** | Navigation links. |
+| **Users** | Administrators manage users; editors manage content only. |
 
-After you click the `Deploy` button above, you'll want to have standalone copy of this repo on your machine. If you've already cloned this repo, skip to [Development](#development).
+**Images per language:** every image field is translatable. Leave the Chinese version empty to reuse the
+English image; upload a different one if the Chinese site needs it (for example, an image with Chinese text).
 
-### Development
+**Drafts and preview:** pages, sectors, projects and news can be saved as drafts, previewed (Live Preview /
+Preview buttons) and published when ready. Up to 30 previous versions are kept and can be restored.
 
-1. First [clone the repo](#clone) if you have not done so already
-2. `cd my-project && cp .env.example .env` to copy the example environment variables. You'll need to add the `MONGODB_URL` from your Cloud project to your `.env` if you want to use S3 storage and the MongoDB database that was created for you.
+## Local development
 
-3. `pnpm install && pnpm dev` to install dependencies and start the dev server
-4. open `http://localhost:3000` to open the app in your browser
+Requirements: Node.js 22+, pnpm 10, PostgreSQL 16.
 
-That's it! Changes made in `./src` will be reflected in your app. Follow the on-screen instructions to login and create your first admin user. Then check out [Production](#production) once you're ready to build and serve your app, and [Deployment](#deployment) when you're ready to go live.
+```bash
+cp .env.example .env          # fill in DATABASE_URL, PAYLOAD_SECRET
+pnpm install
+pnpm seed                     # loads the company-profile content (empty database only)
+pnpm dev                      # http://localhost:3000  ·  admin: http://localhost:3000/studio
+```
 
-#### Docker (Optional)
+If no admin user exists, `/studio` asks you to create one; the first account is always an administrator.
+To create one during seeding instead, set `SEED_ADMIN_EMAIL` and `SEED_ADMIN_PASSWORD`.
 
-If you prefer to use Docker for local development instead of a local MongoDB instance, the provided docker-compose.yml file can be used.
+Other commands: `pnpm test` (unit tests), `pnpm generate:types` (after changing collections),
+`pnpm migrate:create <name>` (after changing collections, before deploying).
 
-To do so, follow these steps:
+## Deployment
 
-- Modify the `MONGODB_URL` in your `.env` file to `mongodb://127.0.0.1/<dbname>`
-- Modify the `docker-compose.yml` file's `MONGODB_URL` to match the above `<dbname>`
-- Run `docker-compose up` to start the database, optionally pass `-d` to run in the background.
+### Option A: Vercel (London) + managed Postgres
 
-## How it works
+1. Import this repository in Vercel. `vercel.json` sets the London region and runs database
+   migrations before each build.
+2. Add a Postgres database (e.g. Neon, London region) and a Vercel Blob store.
+3. Set environment variables: `DATABASE_URL`, `PAYLOAD_SECRET`, `NEXT_PUBLIC_SERVER_URL`,
+   `BLOB_READ_WRITE_TOKEN`, and the `SMTP_*` / `EMAIL_FROM*` values.
+4. Deploy, then run `pnpm seed` once against the production database (from a local machine with the
+   production `DATABASE_URL` and `BLOB_READ_WRITE_TOKEN` set).
+5. Add the domain in Vercel and point DNS at it.
 
-The Payload config is tailored specifically to the needs of most websites. It is pre-configured in the following ways:
+Vercel's Hobby plan is for non-commercial use only; a company site needs the Pro plan.
 
-### Collections
+### Option B/C: Alibaba Cloud ECS or a UK virtual server (Docker)
 
-See the [Collections](https://payloadcms.com/docs/configuration/collections) docs for details on how to extend this functionality.
+```bash
+cp .env.example .env    # fill in values, including POSTGRES_PASSWORD
+docker compose up -d --build
+docker compose exec app pnpm seed   # once
+```
 
-- #### Users (Authentication)
+Put a reverse proxy with HTTPS (Caddy or Nginx + Let's Encrypt) in front of port 3000. For Alibaba Cloud,
+OSS can be used for media via the `S3_*` variables. Back up the `pgdata` and `media` volumes daily.
 
-  Users are auth-enabled collections that have access to the admin panel.
+## Reaching visitors in mainland China
 
-  For additional help, see the official [Auth Example](https://github.com/payloadcms/payload/tree/3.x/examples/auth) or the [Authentication](https://payloadcms.com/docs/authentication/overview#authentication-overview) docs.
+The site avoids services that are blocked in mainland China: fonts are self-hosted, there is no Google
+Analytics, reCAPTCHA or embedded Google Maps, and the admin does not load Gravatar. Reachability then depends
+mainly on the hosting provider (see the hosting options above).
 
-- #### Media
+## Before launch
 
-  This is the uploads enabled collection. It features pre-configured sizes, focal point and manual resizing to help you manage your pictures.
-
-### Docker
-
-Alternatively, you can use [Docker](https://www.docker.com) to spin up this template locally. To do so, follow these steps:
-
-1. Follow [steps 1 and 2 from above](#development), the docker-compose file will automatically use the `.env` file in your project root
-1. Next run `docker-compose up`
-1. Follow [steps 4 and 5 from above](#development) to login and create your first admin user
-
-That's it! The Docker instance will help you get up and running quickly while also standardizing the development environment across your teams.
-
-## Questions
-
-If you have any issues or questions, reach out to us on [Discord](https://discord.com/invite/payload) or start a [GitHub discussion](https://github.com/payloadcms/payload/discussions).
+- Replace the logo with the original vector/transparent artwork (Settings → Logo).
+- Enter the company number and registered office (Settings → Legal). UK law requires them on the website.
+- Confirm the telephone numbers and use a business email address on the new domain.
+- Confirm the photographs from the company profile are licensed for web use (recorded in each image's
+  *Credit / licence* field), or replace them with real project photography.
+- Have the privacy notice, cookie notice and terms reviewed by the company.
+- Have a native speaker review the final Chinese copy.

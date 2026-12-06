@@ -1,0 +1,40 @@
+import { notFound } from 'next/navigation'
+import { RenderBlocks } from '@/components/blocks/RenderBlocks'
+import { LivePreviewListener } from '@/components/LivePreviewListener'
+import { isLocale, type Locale } from '@/lib/locales'
+import { buildMetadata } from '@/lib/metadata'
+import { getPage, isDraft } from '@/lib/payload'
+
+type Params = Promise<{ locale: string; slug?: string[] }>
+
+const slugFrom = (parts?: string[]) => (parts?.length ? parts.join('/') : 'home')
+
+export const revalidate = 3600
+
+export async function generateMetadata({ params }: { params: Params }) {
+  const { locale, slug } = await params
+  if (!isLocale(locale)) return {}
+  const page = await getPage(slugFrom(slug), locale)
+  if (!page) return {}
+  return buildMetadata({
+    locale,
+    path: page.slug === 'home' ? '' : `/${page.slug}`,
+    title: page.slug === 'home' ? page.seo?.title : page.seo?.title || page.title,
+    description: page.seo?.description,
+    image: page.seo?.image,
+  })
+}
+
+export default async function Page({ params }: { params: Params }) {
+  const { locale, slug } = await params
+  if (!isLocale(locale)) notFound()
+  const page = await getPage(slugFrom(slug), locale as Locale)
+  if (!page) notFound()
+  const draft = await isDraft()
+  return (
+    <>
+      {draft && <LivePreviewListener />}
+      <RenderBlocks blocks={page.layout} locale={locale as Locale} />
+    </>
+  )
+}
