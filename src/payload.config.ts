@@ -31,7 +31,12 @@ const plugins: Plugin[] = []
 // Alibaba Cloud OSS). Falls back to the local disk when neither is configured.
 if (process.env.BLOB_READ_WRITE_TOKEN) {
   plugins.push(
-    vercelBlobStorage({ collections: { media: true }, token: process.env.BLOB_READ_WRITE_TOKEN }),
+    vercelBlobStorage({
+      collections: { media: true },
+      token: process.env.BLOB_READ_WRITE_TOKEN,
+      // Upload straight from the browser to Blob: Vercel functions reject request bodies over 4.5 MB.
+      clientUploads: true,
+    }),
   )
 } else if (process.env.S3_BUCKET) {
   plugins.push(

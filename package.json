@@ -17,7 +17,7 @@
     "seed": "cross-env NODE_OPTIONS=--no-deprecation payload run src/seed/index.ts",
     "migrate": "cross-env NODE_OPTIONS=--no-deprecation payload migrate",
     "migrate:create": "cross-env NODE_OPTIONS=--no-deprecation payload migrate:create",
-    "build:deploy": "pnpm migrate && pnpm build"
+    "build:deploy": "if [ \"$VERCEL_ENV\" = \"production\" ]; then pnpm migrate; fi && pnpm build"
   },
   "dependencies": {
     "@fontsource-variable/inter": "^5.3.0",
@@ -64,5 +64,6 @@
       "unrs-resolver"
     ]
   },
-  "private": true
+  "private": true,
+  "packageManager": "pnpm@10.28.0"
 }
