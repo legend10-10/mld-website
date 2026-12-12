@@ -63,6 +63,7 @@ export const Projects: CollectionConfig = {
     {
       name: 'facts',
       type: 'array',
+      admin: { components: { RowLabel: '/components/admin/RowLabels#ArrayRowLabel' } },
       label: { en: 'Key facts', zh: '关键信息' },
       labels: { singular: { en: 'Fact', zh: '信息' }, plural: { en: 'Facts', zh: '信息' } },
       fields: [

@@ -33,6 +33,7 @@ export const Sectors: CollectionConfig = {
     {
       name: 'highlights',
       type: 'array',
+      admin: { components: { RowLabel: '/components/admin/RowLabels#ArrayRowLabel' } },
       label: { en: 'Highlights', zh: '要点' },
       labels: { singular: { en: 'Highlight', zh: '要点' }, plural: { en: 'Highlights', zh: '要点' } },
       fields: [
